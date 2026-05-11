@@ -1,0 +1,506 @@
+@import "tailwindcss" source("../");
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=IBM+Plex+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap');
+
+:root {
+  --ink: #0c0b10;
+  --ink-2: #161420;
+  --ink-3: #1f1d2b;
+  --parchment: #f0e8d8;
+  --parchment-2: #e8dcc8;
+  --parchment-muted: #b8a88a;
+  --amber: #c9934a;
+  --amber-bright: #e8a84e;
+  --sage: #7a9e7e;
+  --rose: #b87a72;
+  --text-primary: #f0e8d8;
+  --text-secondary: #9e8e74;
+  --border: rgba(201, 147, 74, 0.2);
+  --border-strong: rgba(201, 147, 74, 0.45);
+  --glow: 0 0 40px rgba(201, 147, 74, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--ink);
+  color: var(--text-primary);
+  font-family: 'Lora', Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* ─── Noise overlay ─────────────────────────────────── */
+.mnemonic-noise {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* ─── App shell ─────────────────────────────────────── */
+.mnemonic-app {
+  position: relative;
+  min-height: 100vh;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 3rem 2rem 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  z-index: 1;
+}
+
+/* ─── Header ────────────────────────────────────────── */
+.mnemonic-header {
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.mnemonic-header::before {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 5rem;
+  height: 2px;
+  background: var(--amber);
+}
+
+.mnemonic-header-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 1rem;
+}
+
+.mnemonic-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 900;
+  line-height: 0.92;
+  display: flex;
+  flex-direction: column;
+}
+
+.mnemonic-title-line1 {
+  font-size: clamp(3.5rem, 10vw, 5.5rem);
+  color: var(--parchment);
+}
+
+.mnemonic-title-line2 {
+  font-size: clamp(3.5rem, 10vw, 5.5rem);
+  color: var(--amber);
+  font-style: italic;
+  margin-left: 2.5rem;
+}
+
+.mnemonic-subtitle {
+  margin-top: 1.2rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-style: italic;
+}
+
+/* ─── Panel ─────────────────────────────────────────── */
+.mnemonic-panel {
+  background: var(--ink-2);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 1.75rem;
+  box-shadow: var(--glow);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* ─── Type selector ─────────────────────────────────── */
+.mnemonic-type-selector {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mnemonic-type-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.18s ease;
+}
+
+.mnemonic-type-btn:hover {
+  color: var(--parchment);
+  border-color: var(--border-strong);
+}
+
+.mnemonic-type-btn.active {
+  background: var(--amber);
+  color: var(--ink);
+  border-color: var(--amber);
+  font-weight: 600;
+}
+
+/* ─── Hint ──────────────────────────────────────────── */
+.mnemonic-hint {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* ─── Input row ─────────────────────────────────────── */
+.mnemonic-input-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.mnemonic-input,
+.mnemonic-textarea {
+  flex: 1;
+  background: var(--ink-3);
+  border: 1px solid var(--border);
+  color: var(--parchment);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.05rem;
+  padding: 0.75rem 1rem;
+  border-radius: 2px;
+  outline: none;
+  resize: none;
+  transition: border-color 0.18s;
+  letter-spacing: 0.04em;
+}
+
+.mnemonic-input:focus,
+.mnemonic-textarea:focus {
+  border-color: var(--amber);
+}
+
+.mnemonic-input::placeholder,
+.mnemonic-textarea::placeholder {
+  color: rgba(158, 142, 116, 0.5);
+}
+
+.mnemonic-generate-btn {
+  background: var(--amber);
+  color: var(--ink);
+  border: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.78rem 1.5rem;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.18s;
+  white-space: nowrap;
+  min-width: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mnemonic-generate-btn:hover:not(:disabled) {
+  background: var(--amber-bright);
+  transform: translateY(-1px);
+}
+
+.mnemonic-generate-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+/* ─── Loading dots ──────────────────────────────────── */
+.mnemonic-loading-dots {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.mnemonic-loading-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+
+.mnemonic-loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.mnemonic-loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: scale(0.7); opacity: 0.5; }
+  40% { transform: scale(1.2); opacity: 1; }
+}
+
+/* ─── Letters preview ───────────────────────────────── */
+.mnemonic-letters-preview {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.mnemonic-letter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border-strong);
+  color: var(--amber);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 2px;
+  background: rgba(201, 147, 74, 0.05);
+}
+
+/* ─── Error ─────────────────────────────────────────── */
+.mnemonic-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.2rem;
+  background: rgba(184, 122, 114, 0.12);
+  border: 1px solid rgba(184, 122, 114, 0.35);
+  border-radius: 2px;
+  color: var(--rose);
+  font-size: 0.88rem;
+}
+
+.mnemonic-error-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--rose);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ─── Skeleton ──────────────────────────────────────── */
+.mnemonic-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mnemonic-skeleton {
+  height: 5rem;
+  background: linear-gradient(90deg, var(--ink-2) 25%, var(--ink-3) 50%, var(--ink-2) 75%);
+  background-size: 200% 100%;
+  border-radius: 2px;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border: 1px solid var(--border);
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── Results ───────────────────────────────────────── */
+.mnemonic-results-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  font-family: 'IBM Plex Mono', monospace;
+  margin-bottom: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+.mnemonic-results-label em {
+  color: var(--parchment-2);
+  font-style: italic;
+}
+
+.mnemonic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.mnemonic-card {
+  display: flex;
+  gap: 1.2rem;
+  align-items: baseline;
+  padding: 1.25rem 1.4rem;
+  background: var(--ink-2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 2px 2px 0;
+  animation: card-in 0.35s ease both;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.mnemonic-card:hover {
+  border-color: var(--border-strong);
+  border-left-color: var(--amber-bright);
+  box-shadow: var(--glow);
+}
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mnemonic-card-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--amber);
+  opacity: 0.7;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.mnemonic-card-text {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--parchment);
+  font-family: 'Lora', Georgia, serif;
+}
+
+.mnemonic-letter {
+  color: var(--amber-bright);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 1.15em;
+}
+
+.mnemonic-word-rest {
+  color: var(--parchment);
+}
+
+.mnemonic-plain {
+  color: var(--parchment);
+}
+
+/* ─── Empty state ───────────────────────────────────── */
+.mnemonic-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--text-secondary);
+}
+
+.mnemonic-empty-glyph {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem;
+  color: var(--border-strong);
+  margin-bottom: 1rem;
+  line-height: 1;
+}
+
+.mnemonic-empty p {
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.mnemonic-empty kbd {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  background: var(--ink-2);
+  color: var(--parchment);
+  font-style: normal;
+}
+
+/* ─── History ───────────────────────────────────────── */
+.mnemonic-history {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+}
+
+.mnemonic-history-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.mnemonic-history-list {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  list-style: none;
+}
+
+.mnemonic-history-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--ink-2);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  transition: all 0.15s;
+  max-width: 180px;
+  overflow: hidden;
+}
+
+.mnemonic-history-item:hover,
+.mnemonic-history-item.active {
+  border-color: var(--amber);
+  color: var(--parchment);
+}
+
+.mnemonic-history-type {
+  color: var(--amber);
+  font-size: 0.65rem;
+  font-weight: 600;
+  width: 0.9rem;
+  flex-shrink: 0;
+}
+
+.mnemonic-history-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Responsive ─────────────────────────────────────── */
+@media (max-width: 600px) {
+  .mnemonic-app {
+    padding: 2rem 1.2rem 4rem;
+  }
+
+  .mnemonic-title-line2 {
+    margin-left: 1.2rem;
+  }
+
+  .mnemonic-input-row {
+    flex-direction: column;
+  }
+
+  .mnemonic-generate-btn {
+    width: 100%;
+  }
+}
