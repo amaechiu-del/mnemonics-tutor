@@ -38,3 +38,7 @@ npx netlify dev
 ```
 
 This starts the full stack at [http://localhost:8888](http://localhost:8888) with AI Gateway credentials available.
+
+## Voice Tutoring
+
+Generated mnemonics can be read aloud with ElevenLabs. Configure `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` as server-side environment variables in Netlify or the local environment. The browser requests audio from `/api/speak-mnemonic`; provider credentials are never sent to the client. Voice playback returns an explicit configuration error until both variables are set.
