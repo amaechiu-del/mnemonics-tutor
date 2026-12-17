@@ -61,7 +61,10 @@ export default function MnemonicGenerator() {
   const [error, setError] = useState('')
   const [history, setHistory] = useState<HistoryItem[]>([])
   const [selectedHistory, setSelectedHistory] = useState<number | null>(null)
+  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null)
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const audioUrlRef = useRef<string | null>(null)
 
   const letters = type !== 'sequence' ? input.toUpperCase().replace(/[^A-Z]/g, '').split('') : []
 
@@ -91,6 +94,55 @@ export default function MnemonicGenerator() {
       setLoading(false)
     }
   }
+
+  async function handleSpeak(text: string, index: number) {
+    audioRef.current?.pause()
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current)
+    setSpeakingIndex(index)
+    setError('')
+
+    try {
+      const response = await fetch('/api/speak-mnemonic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      })
+      if (!response.ok) {
+        const data = await response.json().catch(() => null)
+        throw new Error(data?.error || 'Could not play this mnemonic')
+      }
+
+      const audioUrl = URL.createObjectURL(await response.blob())
+      audioUrlRef.current = audioUrl
+      const audio = new Audio(audioUrl)
+      audioRef.current = audio
+      audio.onended = () => {
+        URL.revokeObjectURL(audioUrl)
+        audioUrlRef.current = null
+        audioRef.current = null
+        setSpeakingIndex(null)
+      }
+      audio.onerror = () => {
+        URL.revokeObjectURL(audioUrl)
+        audioUrlRef.current = null
+        audioRef.current = null
+        setSpeakingIndex(null)
+        setError('Audio playback failed')
+      }
+      await audio.play()
+    } catch (e: unknown) {
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current)
+      audioUrlRef.current = null
+      audioRef.current = null
+      setSpeakingIndex(null)
+      setError(e instanceof Error ? e.message : 'Could not play this mnemonic')
+    }
+  }
+
+  useEffect(() => () => {
+    audioRef.current?.pause()
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current)
+  }, [])
 
   function loadHistory(idx: number) {
     const item = history[idx]
@@ -219,6 +271,15 @@ export default function MnemonicGenerator() {
                       m
                     )}
                   </p>
+                  <button
+                    type="button"
+                    className="mnemonic-speak-btn"
+                    onClick={() => handleSpeak(m, i)}
+                    disabled={speakingIndex !== null}
+                    aria-label={`${speakingIndex === i ? 'Playing' : 'Listen to'} mnemonic ${i + 1}`}
+                  >
+                    {speakingIndex === i ? 'Playing…' : 'Listen'}
+                  </button>
                 </li>
               ))}
             </ol>
